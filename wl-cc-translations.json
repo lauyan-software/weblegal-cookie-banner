@@ -2,6 +2,7 @@
   "fr": {
     "title": "Ce site utilise des cookies",
     "desc": "Nous utilisons des cookies pour améliorer votre expérience, analyser le trafic et personnaliser le contenu. Vous pouvez accepter tous les cookies, les refuser ou personnaliser vos préférences.",
+    "descShort": "Avec votre accord, nous utilisons des cookies pour analyser le trafic et personnaliser le contenu.",
     "learnMore": "En savoir plus",
     "accept": "Tout accepter",
     "reject": "Tout refuser",
@@ -36,6 +37,7 @@
   "en": {
     "title": "This site uses cookies",
     "desc": "We use cookies to improve your experience, analyze traffic and personalize content. You can accept all cookies, reject them or customize your preferences.",
+    "descShort": "With your consent, we use cookies to analyze traffic and personalize content.",
     "learnMore": "Learn more",
     "accept": "Accept all",
     "reject": "Reject all",
@@ -70,6 +72,7 @@
   "es": {
     "title": "Este sitio utiliza cookies",
     "desc": "Utilizamos cookies para mejorar su experiencia, analizar el tráfico y personalizar el contenido. Puede aceptar todas las cookies, rechazarlas o personalizar sus preferencias.",
+    "descShort": "Con su consentimiento, usamos cookies para analizar el tráfico y personalizar el contenido.",
     "learnMore": "Más información",
     "accept": "Aceptar todas",
     "reject": "Rechazar todas",
@@ -104,6 +107,7 @@
   "de": {
     "title": "Diese Website verwendet Cookies",
     "desc": "Wir verwenden Cookies, um Ihre Erfahrung zu verbessern, den Datenverkehr zu analysieren und Inhalte zu personalisieren. Sie können alle Cookies akzeptieren, ablehnen oder Ihre Einstellungen anpassen.",
+    "descShort": "Mit Ihrer Einwilligung nutzen wir Cookies, um den Verkehr zu analysieren und Inhalte zu personalisieren.",
     "learnMore": "Mehr erfahren",
     "accept": "Alle akzeptieren",
     "reject": "Alle ablehnen",
@@ -138,6 +142,7 @@
   "it": {
     "title": "Questo sito utilizza i cookie",
     "desc": "Utilizziamo i cookie per migliorare la tua esperienza, analizzare il traffico e personalizzare i contenuti. Puoi accettare tutti i cookie, rifiutarli o personalizzare le tue preferenze.",
+    "descShort": "Con il tuo consenso, usiamo i cookie per analizzare il traffico e personalizzare i contenuti.",
     "learnMore": "Scopri di più",
     "accept": "Accetta tutti",
     "reject": "Rifiuta tutti",
@@ -172,6 +177,7 @@
   "pt": {
     "title": "Este site utiliza cookies",
     "desc": "Utilizamos cookies para melhorar a sua experiência, analisar o tráfego e personalizar o conteúdo. Pode aceitar todos os cookies, rejeitá-los ou personalizar as suas preferências.",
+    "descShort": "Com o seu consentimento, usamos cookies para analisar o tráfego e personalizar o conteúdo.",
     "learnMore": "Saber mais",
     "accept": "Aceitar todos",
     "reject": "Rejeitar todos",
@@ -206,6 +212,7 @@
   "nl": {
     "title": "Deze website gebruikt cookies",
     "desc": "Wij gebruiken cookies om uw ervaring te verbeteren, verkeer te analyseren en inhoud te personaliseren. U kunt alle cookies accepteren, weigeren of uw voorkeuren aanpassen.",
+    "descShort": "Met uw toestemming gebruiken we cookies om verkeer te analyseren en inhoud te personaliseren.",
     "learnMore": "Meer informatie",
     "accept": "Alles accepteren",
     "reject": "Alles weigeren",
@@ -240,6 +247,7 @@
   "pl": {
     "title": "Ta strona używa plików cookie",
     "desc": "Używamy plików cookie, aby poprawić Twoje doświadczenie, analizować ruch i personalizować treści. Możesz zaakceptować wszystkie pliki cookie, odrzucić je lub dostosować swoje preferencje.",
+    "descShort": "Za Twoją zgodą używamy plików cookie do analizy ruchu i personalizacji treści.",
     "learnMore": "Dowiedz się więcej",
     "accept": "Zaakceptuj wszystkie",
     "reject": "Odrzuć wszystkie",
@@ -274,6 +282,7 @@
   "sv": {
     "title": "Denna webbplats använder cookies",
     "desc": "Vi använder cookies för att förbättra din upplevelse, analysera trafik och anpassa innehåll. Du kan acceptera alla cookies, avvisa dem eller anpassa dina inställningar.",
+    "descShort": "Med ditt samtycke använder vi cookies för att analysera trafik och anpassa innehåll.",
     "learnMore": "Läs mer",
     "accept": "Acceptera alla",
     "reject": "Avvisa alla",
@@ -308,6 +317,7 @@
   "ro": {
     "title": "Acest site utilizează cookie-uri",
     "desc": "Folosim cookie-uri pentru a vă îmbunătăți experiența, a analiza traficul și a personaliza conținutul. Puteți accepta toate cookie-urile, le puteți refuza sau vă puteți personaliza preferințele.",
+    "descShort": "Cu acordul dvs., folosim cookie-uri pentru a analiza traficul și a personaliza conținutul.",
     "learnMore": "Aflați mai multe",
     "accept": "Acceptă toate",
     "reject": "Refuză toate",
@@ -342,6 +352,7 @@
   "cs": {
     "title": "Tyto stránky používají soubory cookie",
     "desc": "Používáme soubory cookie ke zlepšení vašeho zážitku, analýze návštěvnosti a personalizaci obsahu. Můžete přijmout všechny cookies, odmítnout je nebo si upravit své preference.",
+    "descShort": "S vaším souhlasem používáme cookies k analýze návštěvnosti a přizpůsobení obsahu.",
     "learnMore": "Zjistit více",
     "accept": "Přijmout vše",
     "reject": "Odmítnout vše",
@@ -376,6 +387,7 @@
   "el": {
     "title": "Αυτός ο ιστότοπος χρησιμοποιεί cookies",
     "desc": "Χρησιμοποιούμε cookies για να βελτιώσουμε την εμπειρία σας, να αναλύσουμε την κίνηση και να εξατομικεύσουμε το περιεχόμενο. Μπορείτε να αποδεχτείτε όλα τα cookies, να τα απορρίψετε ή να προσαρμόσετε τις προτιμήσεις σας.",
+    "descShort": "Με τη συγκατάθεσή σας, χρησιμοποιούμε cookies για ανάλυση της επισκεψιμότητας και εξατομίκευση του περιεχομένου.",
     "learnMore": "Μάθετε περισσότερα",
     "accept": "Αποδοχή όλων",
     "reject": "Απόρριψη όλων",
@@ -410,6 +422,7 @@
   "hu": {
     "title": "Ez a webhely sütiket használ",
     "desc": "Sütiket használunk az élmény javítására, a forgalom elemzésére és a tartalom személyre szabására. Elfogadhatja az összes sütit, elutasíthatja őket, vagy testreszabhatja beállításait.",
+    "descShort": "Hozzájárulásával sütiket használunk a forgalom elemzésére és a tartalom személyre szabására.",
     "learnMore": "Tudjon meg többet",
     "accept": "Összes elfogadása",
     "reject": "Összes elutasítása",
@@ -444,6 +457,7 @@
   "da": {
     "title": "Denne hjemmeside bruger cookies",
     "desc": "Vi bruger cookies til at forbedre din oplevelse, analysere trafik og tilpasse indhold. Du kan acceptere alle cookies, afvise dem eller tilpasse dine præferencer.",
+    "descShort": "Med dit samtykke bruger vi cookies til at analysere trafik og tilpasse indhold.",
     "learnMore": "Læs mere",
     "accept": "Accepter alle",
     "reject": "Afvis alle",
@@ -478,6 +492,7 @@
   "ar": {
     "title": "يستخدم هذا الموقع ملفات تعريف الارتباط",
     "desc": "نستخدم ملفات تعريف الارتباط لتحسين تجربتك وتحليل حركة المرور وتخصيص المحتوى. يمكنك قبول جميع ملفات تعريف الارتباط أو رفضها أو تخصيص تفضيلاتك.",
+    "descShort": "بموافقتك، نستخدم ملفات تعريف الارتباط لتحليل حركة المرور وتخصيص المحتوى.",
     "learnMore": "معرفة المزيد",
     "accept": "قبول الكل",
     "reject": "رفض الكل",
@@ -501,6 +516,7 @@
   "zh": {
     "title": "本网站使用 Cookie",
     "desc": "我们使用 Cookie 来改善您的体验、分析流量并个性化内容。您可以接受所有 Cookie、拒绝所有 Cookie 或自定义您的偏好设置。",
+    "descShort": "经您同意，我们使用 Cookie 来分析流量并个性化内容。",
     "learnMore": "了解更多",
     "accept": "全部接受",
     "reject": "全部拒绝",
@@ -524,6 +540,7 @@
   "ja": {
     "title": "当サイトでは Cookie を使用しています",
     "desc": "当サイトでは、体験の向上、トラフィックの分析、コンテンツのパーソナライズのために Cookie を使用しています。すべての Cookie を受け入れるか、拒否するか、設定をカスタマイズできます。",
+    "descShort": "同意いただいた場合、トラフィックの分析とコンテンツのパーソナライズに Cookie を使用します。",
     "learnMore": "詳しく見る",
     "accept": "すべて受け入れる",
     "reject": "すべて拒否",
@@ -547,6 +564,7 @@
   "ko": {
     "title": "이 사이트는 쿠키를 사용합니다",
     "desc": "경험 개선, 트래픽 분석 및 콘텐츠 개인화를 위해 쿠키를 사용합니다. 모든 쿠키를 수락하거나 거부하거나 설정을 사용자 지정할 수 있습니다.",
+    "descShort": "동의하시면 트래픽 분석과 콘텐츠 맞춤화를 위해 쿠키를 사용합니다.",
     "learnMore": "자세히 보기",
     "accept": "모두 수락",
     "reject": "모두 거부",
@@ -570,6 +588,7 @@
   "tr": {
     "title": "Bu site çerezleri kullanmaktadır",
     "desc": "Deneyiminizi iyileştirmek, trafiği analiz etmek ve içeriği kişiselleştirmek için çerezler kullanıyoruz. Tüm çerezleri kabul edebilir, reddedebilir veya tercihlerinizi özelleştirebilirsiniz.",
+    "descShort": "Onayınızla, trafiği analiz etmek ve içeriği kişiselleştirmek için çerez kullanıyoruz.",
     "learnMore": "Daha fazla bilgi",
     "accept": "Tümünü kabul et",
     "reject": "Tümünü reddet",
@@ -593,6 +612,7 @@
   "ru": {
     "title": "Этот сайт использует файлы cookie",
     "desc": "Мы используем файлы cookie для улучшения вашего опыта, анализа трафика и персонализации контента. Вы можете принять все файлы cookie, отклонить их или настроить свои предпочтения.",
+    "descShort": "С вашего согласия мы используем файлы cookie для анализа трафика и персонализации контента.",
     "learnMore": "Узнать больше",
     "accept": "Принять все",
     "reject": "Отклонить все",
@@ -616,6 +636,7 @@
   "uk": {
     "title": "Цей сайт використовує файли cookie",
     "desc": "Ми використовуємо файли cookie для покращення вашого досвіду, аналізу трафіку та персоналізації контенту. Ви можете прийняти всі файли cookie, відхилити їх або налаштувати свої уподобання.",
+    "descShort": "З вашої згоди ми використовуємо файли cookie для аналізу трафіку та персоналізації вмісту.",
     "learnMore": "Дізнатися більше",
     "accept": "Прийняти всі",
     "reject": "Відхилити всі",
@@ -639,6 +660,7 @@
   "hi": {
     "title": "यह साइट कुकीज़ का उपयोग करती है",
     "desc": "हम आपके अनुभव को बेहतर बनाने, ट्रैफ़िक का विश्लेषण करने और सामग्री को व्यक्तिगत बनाने के लिए कुकीज़ का उपयोग करते हैं। आप सभी कुकीज़ स्वीकार कर सकते हैं, अस्वीकार कर सकते हैं या अपनी प्राथमिकताएँ अनुकूलित कर सकते हैं।",
+    "descShort": "आपकी सहमति से, हम ट्रैफ़िक का विश्लेषण करने और सामग्री को वैयक्तिकृत करने के लिए कुकीज़ का उपयोग करते हैं।",
     "learnMore": "और जानें",
     "accept": "सभी स्वीकार करें",
     "reject": "सभी अस्वीकार करें",
@@ -662,6 +684,7 @@
   "th": {
     "title": "เว็บไซต์นี้ใช้คุกกี้",
     "desc": "เราใช้คุกกี้เพื่อปรับปรุงประสบการณ์ วิเคราะห์การเข้าชม และปรับแต่งเนื้อหาให้เหมาะสม คุณสามารถยอมรับคุกกี้ทั้งหมด ปฏิเสธ หรือปรับแต่งค่าตามต้องการ",
+    "descShort": "เมื่อได้รับความยินยอม เราใช้คุกกี้เพื่อวิเคราะห์การเข้าชมและปรับเนื้อหาให้เหมาะกับคุณ",
     "learnMore": "เรียนรู้เพิ่มเติม",
     "accept": "ยอมรับทั้งหมด",
     "reject": "ปฏิเสธทั้งหมด",
@@ -685,6 +708,7 @@
   "vi": {
     "title": "Trang web này sử dụng cookie",
     "desc": "Chúng tôi sử dụng cookie để cải thiện trải nghiệm của bạn, phân tích lưu lượng truy cập và cá nhân hóa nội dung. Bạn có thể chấp nhận tất cả cookie, từ chối hoặc tùy chỉnh tùy chọn của bạn.",
+    "descShort": "Khi có sự đồng ý của bạn, chúng tôi dùng cookie để phân tích lưu lượng và cá nhân hóa nội dung.",
     "learnMore": "Tìm hiểu thêm",
     "accept": "Chấp nhận tất cả",
     "reject": "Từ chối tất cả",
@@ -708,6 +732,7 @@
   "fi": {
     "title": "Tämä sivusto käyttää evästeitä",
     "desc": "Käytämme evästeitä käyttökokemuksen parantamiseen, liikenteen analysointiin ja sisällön personointiin. Voit hyväksyä kaikki evästeet, hylätä ne tai mukauttaa asetuksiasi.",
+    "descShort": "Suostumuksellasi käytämme evästeitä liikenteen analysointiin ja sisällön mukauttamiseen.",
     "learnMore": "Lue lisää",
     "accept": "Hyväksy kaikki",
     "reject": "Hylkää kaikki",
@@ -731,6 +756,7 @@
   "bg": {
     "title": "Този сайт използва бисквитки",
     "desc": "Използваме бисквитки, за да подобрим вашето изживяване, да анализираме трафика и да персонализираме съдържанието. Можете да приемете всички бисквитки, да ги отхвърлите или да персонализирате предпочитанията си.",
+    "descShort": "С ваше съгласие използваме бисквитки за анализ на трафика и персонализиране на съдържанието.",
     "learnMore": "Научете повече",
     "accept": "Приемане на всички",
     "reject": "Отхвърляне на всички",
@@ -754,6 +780,7 @@
   "hr": {
     "title": "Ova stranica koristi kolačiće",
     "desc": "Koristimo kolačiće za poboljšanje vašeg iskustva, analizu prometa i personalizaciju sadržaja. Možete prihvatiti sve kolačiće, odbiti ih ili prilagoditi svoje postavke.",
+    "descShort": "Uz vašu privolu koristimo kolačiće za analizu prometa i prilagodbu sadržaja.",
     "learnMore": "Saznajte više",
     "accept": "Prihvati sve",
     "reject": "Odbij sve",
@@ -777,6 +804,7 @@
   "sk": {
     "title": "Táto stránka používa súbory cookie",
     "desc": "Používame súbory cookie na zlepšenie vášho zážitku, analýzu návštevnosti a personalizáciu obsahu. Môžete prijať všetky cookies, odmietnuť ich alebo si upraviť svoje preferencie.",
+    "descShort": "S vaším súhlasom používame cookies na analýzu návštevnosti a prispôsobenie obsahu.",
     "learnMore": "Zistiť viac",
     "accept": "Prijať všetky",
     "reject": "Odmietnuť všetky",
@@ -800,6 +828,7 @@
   "lt": {
     "title": "Ši svetainė naudoja slapukus",
     "desc": "Naudojame slapukus jūsų patirčiai gerinti, srautui analizuoti ir turiniui pritaikyti. Galite priimti visus slapukus, juos atmesti arba pritaikyti savo nuostatas.",
+    "descShort": "Jums sutikus, naudojame slapukus srautui analizuoti ir turiniui pritaikyti.",
     "learnMore": "Sužinoti daugiau",
     "accept": "Priimti visus",
     "reject": "Atmesti visus",
@@ -823,6 +852,7 @@
   "lv": {
     "title": "Šī vietne izmanto sīkdatnes",
     "desc": "Mēs izmantojam sīkdatnes, lai uzlabotu jūsu pieredzi, analizētu trāfiku un personalizētu saturu. Jūs varat pieņemt visas sīkdatnes, noraidīt tās vai pielāgot savas izvēles.",
+    "descShort": "Ar jūsu piekrišanu mēs izmantojam sīkdatnes datplūsmas analīzei un satura personalizēšanai.",
     "learnMore": "Uzzināt vairāk",
     "accept": "Pieņemt visas",
     "reject": "Noraidīt visas",

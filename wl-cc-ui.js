@@ -105,6 +105,19 @@
       /* Mobile */
       @media(max-width:480px){.wl-cc-popup{left:8px;right:8px;bottom:8px;width:auto;max-width:none}.wl-cc-btns{flex-direction:column}.wl-cc-btn{min-width:auto}}
 
+      /* Compact (data-compact="true", #517) : barre basse, texte court et 3 boutons sur une
+         rangee, pour laisser voir le premier ecran. Les regles de rangee sont reprises
+         sous 480 px a cote de celles qu'elles battent (une media query n'ajoute aucune specificite). */
+      .wl-cc-compact{padding:12px 24px;max-height:85vh;overflow-y:auto}
+      .wl-cc-compact > div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
+      .wl-cc-compact .wl-cc-ttl{display:none}
+      .wl-cc-compact .wl-cc-dsc{flex:1 1 420px;margin:0}
+      .wl-cc-compact .wl-cc-cats{flex:1 1 100%;margin:0}
+      .wl-cc-compact .wl-cc-btns{flex:0 1 auto;flex-direction:row;flex-wrap:nowrap;margin:0}
+      .wl-cc-compact .wl-cc-btn{flex:1 1 0;min-width:0;padding:9px 16px;white-space:nowrap}
+      .wl-cc-compact .wl-cc-brd{flex:1 1 100%;border:0;padding:0;text-align:right}
+      @media(max-width:480px){.wl-cc-compact{padding:10px 12px calc(10px + env(safe-area-inset-bottom, 0px))}.wl-cc-compact > div{gap:8px}.wl-cc-compact .wl-cc-dsc{flex-basis:100%;font-size:12.5px;line-height:1.45}.wl-cc-compact .wl-cc-btns{flex:1 1 100%;flex-direction:row}.wl-cc-compact .wl-cc-btn{padding:9px 6px;white-space:normal;font-size:12.5px;line-height:1.25}.wl-cc-compact .wl-cc-brd{text-align:center}}
+
       /* GPC notice (#331) — visible confirmation the auto opt-out ran (CCPA §7025) */
       .wl-cc-gpc{position:fixed;z-index:99997;bottom:calc(16px + env(safe-area-inset-bottom, 0px));left:50%;transform:translateX(-50%) translateY(12px);max-width:440px;width:calc(100% - 32px);border-radius:10px;padding:12px 38px 12px 14px;box-shadow:0 4px 16px rgba(0,0,0,.16);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:13px;line-height:1.45;display:flex;align-items:flex-start;gap:9px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
       .wl-cc-gpc.wl-cc-show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
@@ -191,8 +204,13 @@
     backdrop.onclick = function() {}; // don't close on click for GDPR
 
     // Banner
+    // Format compact (#517) : lu sur la balise, pas dans le contrat __wlCC (API_UI inchange,
+    // un noyau en cache reste compatible). Sans effet en position modal.
+    var tag = document.querySelector('script[src*="wl-cookie-consent"]');
+    var compact = cfg.position !== 'modal' && !!tag && (tag.getAttribute('data-compact') || '').toLowerCase() === 'true';
+    var shortDesc = compact ? t('descShort') : '';
     var box = document.createElement('div');
-    box.className = 'wl-cc-box wl-cc-' + cfg.position;
+    box.className = 'wl-cc-box wl-cc-' + (compact ? 'bottom wl-cc-compact' : cfg.position);
     box.id = 'wl-cc-box';
     // #387 — Un dialogue de consentement doit etre atteignable et quittable au
     // clavier. `aria-modal` sort le reste de la page de l'arbre d'accessibilite,
@@ -212,7 +230,7 @@
 
     box.innerHTML = '<div' + rtl + '>' +
       '<div class="wl-cc-ttl">🍪 ' + t('title') + '</div>' +
-      '<div class="wl-cc-dsc">' + t('desc') + learnMoreLink + '</div>' +
+      '<div class="wl-cc-dsc">' + (shortDesc && shortDesc !== 'descShort' ? shortDesc : t('desc')) + learnMoreLink + '</div>' +
       '<div class="wl-cc-cats' + (reopenMode ? ' wl-cc-exp' : '') + '" id="wl-cc-cats">' +
         buildCategory(t('necessary'), t('necessaryDesc'), 'necessary', true, true) +
         buildCategory(t('analytics'), t('analyticsDesc'), 'analytics', !!initialChecks.analytics, false) +
