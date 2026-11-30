@@ -37,7 +37,7 @@ Tags written directly in your HTML download before any script can act. Neutralis
 
 Self-hosting is allowed by the licence: serve the three files from the same directory. You then lose automatic updates (new trackers, browser changes).
 
-Optional attributes on the tag: `data-lang`, `data-position`, `data-theme`, `data-color`, `data-services`, `data-expire`, `data-reopen-position`, `data-gpc-notice`.
+Optional attributes on the tag: `data-lang`, `data-position`, `data-theme`, `data-color`, `data-services`, `data-expire`, `data-reopen-position`, `data-gpc-notice`, `data-compact` (`"true"`: a one-row bottom bar with a short text and the three buttons side by side, so the first screen stays visible on phones).
 
 ## JavaScript API
 
