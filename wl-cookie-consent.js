@@ -200,6 +200,7 @@
   };
 
   var blockedResources = []; // scripts + iframes waiting for consent
+  var rechargementDemande = false;
 
   function getCategory(url) {
     if (!url) return null;
@@ -213,6 +214,26 @@
 
   // Remplace un encart par la vraie iframe.
   function chargerEncart(item) {
+    // Carte Google Maps chargee par script (objet carte TOWeb) : le code de la
+    // page a deja echoue faute de Google Maps, seul un rechargement la dessine.
+    // Uniquement au clic sur l'encart, et si l'accord a bien ete enregistre
+    // (cookies refuses par le navigateur : pas de rechargement en vain).
+    if (item.type === 'carte') {
+      if (!getServices().gmaps || rechargementDemande) return false; // element garde
+      rechargementDemande = true;
+      item.placeholder.remove();
+      setTimeout(function () { location.reload(); }, 0);
+      return;
+    }
+    // Iframe technique cachee : on remet la balise d'origine, avec tous ses
+    // attributs (hidden, id, name, sandbox...), au lieu d'en fabriquer une.
+    if (item.orig) {
+      item.orig.__wlAllowed = true;
+      item.orig.removeAttribute('data-wl-src');
+      item.orig.setAttribute('src', item.src);
+      item.placeholder.replaceWith(item.orig);
+      return;
+    }
     var iframe = _createElement('iframe');
     iframe.src = item.src;
     iframe.__wlAllowed = true;
@@ -230,6 +251,9 @@
   function unblockCategory(category) {
     blockedResources = blockedResources.filter(function(item) {
       if (item.category !== category) return true;
+      // L'encart d'une carte reste : le bandeau ne recharge jamais la page (saisie
+      // en cours, page issue d'un POST) ; le bouton de l'encart le fera.
+      if (item.type === 'carte') return true;
       if (item.type === 'iframe' && item.placeholder) {
         chargerEncart(item);
       } else {
@@ -282,7 +306,33 @@
     return null;
   }
 
+  // Une iframe technique cachee (AdSense zrt_lookup, pixels en iframe) n'a rien
+  // a montrer : bloquee, elle garde une place invisible au lieu d'un encart de
+  // 200 px que le visiteur n'aurait jamais du voir (TOWeb, ticket 76754). Seuls
+  // le style en ligne et les attributs de l'iframe comptent : une video dans un
+  // onglet ferme est cachee par son parent et doit garder son encart. Un service
+  // reconnu (YouTube, Maps...) garde toujours le sien, au cas ou le site
+  // l'afficherait plus tard.
+  function iframeTechniqueCachee(iframe, src) {
+    if (detectEmbedServiceFromUrl(src)) return false;
+    if (iframe.hidden) return true;
+    var st = iframe.style;
+    if (st.display === 'none' || st.visibility === 'hidden') return true;
+    var w = String(iframe.getAttribute('width') || st.width || '');
+    var h = String(iframe.getAttribute('height') || st.height || '');
+    return /^[01](px)?$/.test(w) && /^[01](px)?$/.test(h);
+  }
+
   function remplacerParEncart(iframe, src, cat) {
+    if (iframeTechniqueCachee(iframe, src)) {
+      var place = _createElement('div');
+      place.hidden = true;
+      place.style.display = 'none';
+      place.setAttribute('data-wl-encart', 'masque');
+      blockedResources.push({ src: src, category: cat, type: 'iframe', placeholder: place, orig: iframe });
+      iframe.replaceWith(place);
+      return;
+    }
     var wall = createConsentWall(
       src, cat,
       iframe.getAttribute('width') || iframe.width,
@@ -294,7 +344,7 @@
   }
 
   // ── Video/iframe consent wall ──
-  function createConsentWall(src, category, origWidth, origHeight, origStyle, origClass) {
+  function createConsentWall(src, category, origWidth, origHeight, origStyle, origClass, typeItem) {
     var wall = _createElement('div');
     // #169 — inherit original iframe's class so CSS-positioning wrappers (TOWeb
     // `element-to-stretch`, Bootstrap `.ratio-item`, Tailwind `absolute inset-0`…)
@@ -328,13 +378,15 @@
       blockedResources = blockedResources.filter(function(item) {
         var memeService = serviceId && item.placeholder && detectEmbedServiceFromUrl(item.src) === serviceId;
         if (item.placeholder !== wall && !memeService) return true;
-        chargerEncart(item);
-        return false;
+        return chargerEncart(item) === false;
       });
     };
     // Track for unblocking
-    blockedResources.push({ src: src, category: category, type: 'iframe', placeholder: wall });
+    blockedResources.push({ src: src, category: category, type: typeItem || 'iframe', placeholder: wall });
     exigerStyles(); // #423 : la CSS des encarts vit dans wl-cc-ui.js
+    // Encart pose apres init() (visiteur ayant deja choisi) : sans cet appel, il
+    // resterait en anglais, personne d'autre ne chargeant les traductions.
+    if (!T) loadTranslationsThen(function () {});
     return wall;
   }
 
@@ -355,6 +407,41 @@
     }
   }
 
+  // Carte Google Maps chargee par script (ticket TOWeb 76754). L'objet carte de
+  // TOWeb n'est pas une iframe : un conteneur vide `.ggmap` que le script Google
+  // Maps remplit. Bloquer ce script laissait un cadre vide, sans rien a cliquer.
+  // Selecteur propre a TOWeb (logiciel de Lauyan, premier utilisateur du
+  // bandeau) : c'est le seul constructeur dont on connait le conteneur.
+  // Le bouton accorde Google Maps seul (#434), le script passe alors pour ce
+  // service, et la page se recharge pour que son code dessine la carte.
+  // Ancre sur l'hote : un motif libre prendrait pour Google Maps un traceur
+  // portant « maps.google.com » dans ses parametres (referent recopie).
+  function estScriptCarte(url) {
+    return /^(?:https?:)?\/\/maps\.(?:googleapis|google)\.com\//i.test(String(url));
+  }
+  function scriptAccorde(url) {
+    return estScriptCarte(url) && !!getServices().gmaps;
+  }
+  var scriptCarteBloque = null;
+  function poserEncartsCartes() {
+    if (!scriptCarteBloque) return;
+    var cartes = document.querySelectorAll('.ggmap');
+    for (var i = 0; i < cartes.length; i++) {
+      var c = cartes[i];
+      if (c.children.length || c.textContent.trim()) continue;
+      c.appendChild(createConsentWall(scriptCarteBloque.src, scriptCarteBloque.cat, '100%', '100%', '', '', 'carte'));
+    }
+  }
+  function signalerScriptBloque(url, cat) {
+    if (scriptCarteBloque || !estScriptCarte(url)) return;
+    scriptCarteBloque = { src: url, cat: cat };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', poserEncartsCartes);
+    } else {
+      poserEncartsCartes();
+    }
+  }
+
   // Monkey-patch createElement to intercept script/iframe creation
   var _createElement = document.createElement.bind(document);
   document.createElement = function(tag) {
@@ -368,7 +455,7 @@
         if (String(name).toLowerCase() === 'src' && !el.__wlAllowed) {
           var consent = getConsent();
           var cat = getCategory(value);
-          if (cat && (!consent || !consent[cat]) && !(tagLC === 'iframe' && serviceAccorde(value))) {
+          if (cat && (!consent || !consent[cat]) && !(tagLC === 'iframe' ? serviceAccorde(value) : scriptAccorde(value))) {
             if (tagLC === 'iframe') {
               // Une iframe bloquee doit devenir un encart, sinon le visiteur voit un
               // cadre vide sans rien a cliquer. L'adresse attend dans data-wl-src ;
@@ -381,6 +468,7 @@
             }
             blockedResources.push({ src: value, category: cat, type: tagLC, async: el.async });
             el.__wlBlocked = true;
+            signalerScriptBloque(value, cat);
             return; // don't set src
           }
         }
@@ -394,9 +482,10 @@
             if (!el.__wlAllowed) {
               var consent = getConsent();
               var cat = getCategory(val);
-              if (cat && (!consent || !consent[cat])) {
+              if (cat && (!consent || !consent[cat]) && !scriptAccorde(val)) {
                 blockedResources.push({ src: val, category: cat, type: 'script', async: el.async });
                 el.__wlBlocked = true;
+                signalerScriptBloque(val, cat);
                 return;
               }
             }
@@ -422,7 +511,7 @@
         if (!src) return;
         var consent = getConsent();
         var cat = getCategory(src);
-        var permis = !cat || (consent && consent[cat]) || (tag === 'IFRAME' && serviceAccorde(src));
+        var permis = !cat || (consent && consent[cat]) || (tag === 'IFRAME' ? serviceAccorde(src) : scriptAccorde(src));
         if (permis) {
           // Consentement donne entre la creation et l'insertion : on rend l'adresse.
           if (retenue) { node.__wlAllowed = true; node.removeAttribute('data-wl-src'); node.setAttribute('src', src); }
@@ -434,6 +523,7 @@
           node.type = 'javascript/blocked';
           node.removeAttribute('src');
           blockedResources.push({ src: origSrc, category: cat, type: 'script', async: node.async });
+          signalerScriptBloque(origSrc, cat);
         } else if (tag === 'IFRAME') {
           remplacerParEncart(node, src, cat);
         }
@@ -450,14 +540,7 @@
       var src = iframe.getAttribute('src');
       var cat = getCategory(src);
       if (cat && (!consent || !consent[cat]) && !serviceAccorde(src)) {
-        var wall = createConsentWall(
-          src, cat,
-          iframe.getAttribute('width') || iframe.width,
-          iframe.getAttribute('height') || iframe.height,
-          iframe.style.cssText,
-          iframe.className
-        );
-        iframe.replaceWith(wall);
+        remplacerParEncart(iframe, src, cat);
       }
     });
   }
@@ -755,15 +838,21 @@
     avecUI(function (u) { u.injectCSS(); u.reopenBanner(); });
   }
 
+  // Une seule requete par page, quel que soit le nombre d'appelants (encart,
+  // bandeau) : elle passe par PHP (compteur d'installations), sur les 3 workers
+  // qui servent tous les bandeaux clients. Un echec autorise un nouvel essai.
+  var tradEnCours = null;
   function loadTranslationsThen(cb) {
-    var translationsUrl = (script && script.src)
-      ? script.src.replace('wl-cookie-consent.js', 'wl-cc-translations.json')
-      : '/js/wl-cc-translations.json';
-    fetch(translationsUrl)
-      .then(function(r) { return r.json(); })
-      .then(function(data) { T = data; })
-      .catch(function() { /* use fallback */ })
-      .finally(function() { reapplyWallTranslations(); cb(); });
+    if (!tradEnCours) {
+      var translationsUrl = (script && script.src)
+        ? script.src.replace('wl-cookie-consent.js', 'wl-cc-translations.json')
+        : '/js/wl-cc-translations.json';
+      tradEnCours = (T ? Promise.resolve() : fetch(translationsUrl)
+        .then(function(r) { return r.json(); })
+        .then(function(data) { T = data; }))
+        .catch(function() { tradEnCours = null; /* use fallback */ });
+    }
+    tradEnCours.then(function() { reapplyWallTranslations(); cb(); });
   }
 
   // Ce que l'interface recoit du noyau — rien de plus. Objet fige et propriete non
