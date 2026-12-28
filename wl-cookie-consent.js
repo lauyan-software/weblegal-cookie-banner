@@ -138,7 +138,7 @@
     color: sanitizeHex(script && script.dataset.color),
     lang: (script && script.dataset.lang) || '',
     privacyUrl: (script && script.dataset.privacyUrl) || '',
-    expire: parseInt((script && script.dataset.expire) || '180', 10),
+    expire: parseInt((script && script.dataset.expire) || '180', 10) || 180,
     noBranding: (script && script.dataset.noBranding) === 'true',
     reopenPosition: (script && script.dataset.reopenPosition) || 'bottom-left',
     reopenScroll: ((script && script.dataset.reopenScroll) || 'hide').toLowerCase() === 'keep' ? 'keep' : 'hide',
@@ -212,6 +212,33 @@
     return null;
   }
 
+  // Une iframe creee par un script du site reste a SA place, cachee et sans adresse,
+  // l'encart juste devant : React ou Vue la retirent plus tard par reference, et un
+  // noeud disparu ferait tomber leur page entiere.
+  function garder(iframe, src, cat) {
+    lacher(iframe);
+    oublier(iframe);
+    var wall = encartPour(iframe, src, cat);
+    var item = blockedResources[blockedResources.length - 1];
+    item.garde = iframe;
+    iframe.__wlGarde = { wall: wall, display: iframe.style.getPropertyValue('display'), prio: iframe.style.getPropertyPriority('display') };
+    iframe.removeAttribute('src');
+    iframe.style.setProperty('display', 'none', 'important');
+    iframe.parentNode.insertBefore(wall, iframe);
+  }
+  function oublier(el) {
+    blockedResources = blockedResources.filter(function (r) { return r.garde !== el && r.creee !== el; });
+  }
+  // Retire l'encart d'une iframe gardee et lui rend son affichage.
+  function lacher(iframe) {
+    var g = iframe.__wlGarde;
+    if (!g) return;
+    iframe.__wlGarde = null;
+    if (g.display) iframe.style.setProperty('display', g.display, g.prio);
+    else iframe.style.removeProperty('display');
+    g.wall.remove();
+  }
+
   // Remplace un encart par la vraie iframe.
   function chargerEncart(item) {
     // Carte Google Maps chargee par script (objet carte TOWeb) : le code de la
@@ -223,6 +250,13 @@
       rechargementDemande = true;
       item.placeholder.remove();
       setTimeout(function () { location.reload(); }, 0);
+      return;
+    }
+    if (item.garde) {
+      lacher(item.garde);
+      item.garde.__wlAllowed = true;
+      item.garde.removeAttribute('data-wl-src');
+      item.garde.src = item.src;
       return;
     }
     // Iframe technique cachee : on remet la balise d'origine, avec tous ses
@@ -245,7 +279,20 @@
     iframe.setAttribute('frameborder', '0');
     iframe.setAttribute('allowfullscreen', '');
     iframe.setAttribute('allow', 'autoplay; encrypted-media');
+    // Les attributs de l'integrateur priment : id, title, sandbox, referrerpolicy...
+    if (item.modele) copierAttributs(item.modele, iframe);
     item.placeholder.replaceWith(iframe);
+  }
+
+  // Tout sauf l'adresse et nos marques. Le nonce se lit en propriete : l'attribut
+  // est vide une fois la balise dans la page.
+  function copierAttributs(de, vers) {
+    for (var i = 0; i < de.attributes.length; i++) {
+      var at = de.attributes[i];
+      if (/^(type|src|data-wl-src|data-wl-category)$/.test(at.name)) continue;
+      try { vers.setAttribute(at.name, at.value); } catch (e) {}
+    }
+    if (de.nonce) vers.nonce = de.nonce;
   }
 
   function unblockCategory(category) {
@@ -256,25 +303,28 @@
       if (item.type === 'carte') return true;
       if (item.type === 'iframe' && item.placeholder) {
         chargerEncart(item);
+      } else if (item.creee && !item.creee.text) {
+        // Balise creee par un script et jamais lancee, faute d'adresse : la rendre
+        // suffit. Elle garde sa place, ses attributs, son onload et ses ecouteurs.
+        item.creee.__wlAllowed = true;
+        item.creee.src = item.src;
+        if (!item.creee.isConnected) document.head.appendChild(item.creee);
       } else {
         // Re-create and inject the script
         var s = _createElement('script');
         s.src = item.src;
         if (item.async) s.async = true;
+        if (/^module$/i.test(item.typeOrig || '')) s.type = 'module';
         s.__wlAllowed = true;
         // #398 — une balise ADOPTEE (pre-neutralisee par l'integrateur) reprend
         // SA place dans le document. Ses attributs sont recopies : certains
         // traceurs lisent leur propre balise pour se configurer, et un
         // appendChild en fin de <head> leur ferait perdre a la fois ces
         // attributs et leur position dans l'ordre d'execution.
-        if (item.element && item.element.parentNode) {
-          for (var a = 0; a < item.element.attributes.length; a++) {
-            var at = item.element.attributes[a];
-            if (at.name === 'type' || at.name === 'src'
-                || at.name === 'data-wl-src' || at.name === 'data-wl-category') continue;
-            try { s.setAttribute(at.name, at.value); } catch (e) {}
-          }
-          item.element.replaceWith(s);
+        var modele = item.element || item.creee;
+        if (modele) copierAttributs(modele, s);
+        if (modele && modele.parentNode) {
+          modele.replaceWith(s);
         } else {
           document.head.appendChild(s);
         }
@@ -333,6 +383,10 @@
       iframe.replaceWith(place);
       return;
     }
+    if (iframe.__wlBlocked) return garder(iframe, src, cat);
+    iframe.replaceWith(encartPour(iframe, src, cat));
+  }
+  function encartPour(iframe, src, cat) {
     var wall = createConsentWall(
       src, cat,
       iframe.getAttribute('width') || iframe.width,
@@ -340,7 +394,8 @@
       iframe.style.cssText,
       iframe.className
     );
-    iframe.replaceWith(wall);
+    blockedResources[blockedResources.length - 1].modele = iframe;
+    return wall;
   }
 
   // ── Video/iframe consent wall ──
@@ -442,55 +497,59 @@
     }
   }
 
+  // Categorie qui interdit cette adresse au visiteur, ou null si elle peut partir.
+  function refusee(url, iframe) {
+    var cat = getCategory(url);
+    if (!cat) return null;
+    var consent = getConsent();
+    return (consent && consent[cat]) || (iframe ? serviceAccorde(url) : scriptAccorde(url)) ? null : cat;
+  }
+
   // Monkey-patch createElement to intercept script/iframe creation
   var _createElement = document.createElement.bind(document);
-  document.createElement = function(tag) {
-    var el = _createElement(tag);
-    var tagLC = tag.toLowerCase();
+  document.createElement = function(tag, options) {
+    // Le 2e argument porte `is` (elements natifs personnalises du site).
+    var el = arguments.length > 1 ? _createElement(tag, options) : _createElement(tag);
+    var tagLC = String(tag).toLowerCase();
     if (tagLC === 'script' || tagLC === 'iframe') {
+      var iframe = tagLC === 'iframe';
       var origSetAttribute = el.setAttribute.bind(el);
+      // Rend true si l'adresse est retenue : elle ne doit alors pas etre posee.
+      var retenir = function (url) {
+        if (el.__wlAllowed) return false;
+        // Adresse changee avant l'accord : seule la derniere compte.
+        if (el.__wlBlocked) {
+          oublier(el);
+          if (iframe) { lacher(el); el.removeAttribute('data-wl-src'); }
+        }
+        var cat = refusee(url, iframe);
+        el.__wlBlocked = !!cat;
+        if (!cat) return false;
+        if (iframe) {
+          // Une iframe bloquee doit devenir un encart, sinon le visiteur voit un
+          // cadre vide sans rien a cliquer. L'adresse attend dans data-wl-src ;
+          // l'observateur pose l'encart a l'insertion, ou tout de suite si
+          // l'iframe est deja dans la page.
+          origSetAttribute('data-wl-src', url);
+          if (el.isConnected) remplacerParEncart(el, String(url), cat);
+        } else {
+          blockedResources.push({ src: url, category: cat, type: 'script', async: el.async, creee: el });
+          signalerScriptBloque(url, cat);
+        }
+        return true;
+      };
       el.setAttribute = function(name, value) {
         // Casse (#386) : setAttribute('SRC', …) est valide et passait a travers.
         // Le MutationObserver n'a pas ce trou, le parseur normalisant les noms.
-        if (String(name).toLowerCase() === 'src' && !el.__wlAllowed) {
-          var consent = getConsent();
-          var cat = getCategory(value);
-          if (cat && (!consent || !consent[cat]) && !(tagLC === 'iframe' ? serviceAccorde(value) : scriptAccorde(value))) {
-            if (tagLC === 'iframe') {
-              // Une iframe bloquee doit devenir un encart, sinon le visiteur voit un
-              // cadre vide sans rien a cliquer. L'adresse attend dans data-wl-src ;
-              // l'observateur pose l'encart a l'insertion, ou tout de suite si
-              // l'iframe est deja dans la page.
-              el.__wlBlocked = true;
-              origSetAttribute('data-wl-src', value);
-              if (el.isConnected) remplacerParEncart(el, value, cat);
-              return;
-            }
-            blockedResources.push({ src: value, category: cat, type: tagLC, async: el.async });
-            el.__wlBlocked = true;
-            signalerScriptBloque(value, cat);
-            return; // don't set src
-          }
-        }
+        if (String(name).toLowerCase() === 'src' && retenir(value)) return;
         return origSetAttribute(name, value);
       };
-      // Also intercept direct .src assignment for scripts
-      var srcDesc = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, 'src');
-      if (srcDesc && tagLC === 'script') {
+      // Also intercept direct .src assignment
+      var srcDesc = Object.getOwnPropertyDescriptor((iframe ? HTMLIFrameElement : HTMLScriptElement).prototype, 'src');
+      if (srcDesc) {
         Object.defineProperty(el, 'src', {
-          set: function(val) {
-            if (!el.__wlAllowed) {
-              var consent = getConsent();
-              var cat = getCategory(val);
-              if (cat && (!consent || !consent[cat]) && !scriptAccorde(val)) {
-                blockedResources.push({ src: val, category: cat, type: 'script', async: el.async });
-                el.__wlBlocked = true;
-                signalerScriptBloque(val, cat);
-                return;
-              }
-            }
-            srcDesc.set.call(el, val);
-          },
+          configurable: true,
+          set: function(val) { if (!retenir(val)) srcDesc.set.call(el, val); },
           get: function() { return srcDesc.get.call(el); },
         });
       }
@@ -499,34 +558,52 @@
   };
 
   // MutationObserver — catch scripts and iframes added directly to DOM
+  function examiner(node, imbriquee) {
+    if (node.__wlAllowed || node.__wlGarde) return;
+    var iframe = node.tagName === 'IFRAME';
+    var src = node.src || node.getAttribute('src');
+    // Iframe creee par script et retenue par le crochet.
+    var retenue = !src && iframe && node.__wlBlocked && node.getAttribute('data-wl-src');
+    if (retenue) src = retenue;
+    if (!src) { if (iframe) node.__wlVide = true; return; }
+    // #434 : iframe deja vue sans adresse dans la page, puis deplacee avec son bloc.
+    if (imbriquee === true && iframe && node.__wlVide && !retenue) return;
+    var cat = refusee(src, iframe);
+    if (!cat) {
+      // Consentement donne entre la creation et l'insertion : on rend l'adresse.
+      if (retenue) { node.__wlAllowed = true; node.removeAttribute('data-wl-src'); node.setAttribute('src', src); }
+      return;
+    }
+    if (iframe) {
+      // Hors de la page : deja remplacee, ou retiree entre-temps.
+      if (node.isConnected) remplacerParEncart(node, src, cat);
+    } else if (document.readyState === 'loading') {
+      // Une fois la page analysee, une telle balise est deja partie (fragment) ou
+      // ne s'executera jamais (innerHTML) : la rejouer a l'accord serait un doublon.
+      var type = node.getAttribute('type');
+      node.type = 'javascript/blocked';
+      node.removeAttribute('src');
+      blockedResources.push({ src: src, category: cat, type: 'script', async: node.async, element: node, typeOrig: type });
+      signalerScriptBloque(src, cat);
+    }
+  }
   var observer = new MutationObserver(function(mutations) {
+    // Iframe gardee puis retiree ou deplacee par le site : son encart ne reste pas seul.
+    // Avant les ajouts, qui en posent un neuf a la nouvelle place.
+    mutations.forEach(function(m) {
+      m.removedNodes.forEach(function(node) {
+        var g = node.__wlGarde;
+        if (!g || (node.isConnected && g.wall.nextSibling === node)) return;
+        lacher(node);
+        oublier(node);
+      });
+    });
     mutations.forEach(function(m) {
       m.addedNodes.forEach(function(node) {
-        if (!node.tagName || node.__wlAllowed) return;
-        var tag = node.tagName;
-        var src = node.src || node.getAttribute('src');
-        // Iframe creee par script et retenue par le crochet setAttribute.
-        var retenue = !src && tag === 'IFRAME' && node.__wlBlocked && node.getAttribute('data-wl-src');
-        if (retenue) src = retenue;
-        if (!src) return;
-        var consent = getConsent();
-        var cat = getCategory(src);
-        var permis = !cat || (consent && consent[cat]) || (tag === 'IFRAME' ? serviceAccorde(src) : scriptAccorde(src));
-        if (permis) {
-          // Consentement donne entre la creation et l'insertion : on rend l'adresse.
-          if (retenue) { node.__wlAllowed = true; node.removeAttribute('data-wl-src'); node.setAttribute('src', src); }
-          return;
-        }
-
-        if (tag === 'SCRIPT') {
-          var origSrc = src;
-          node.type = 'javascript/blocked';
-          node.removeAttribute('src');
-          blockedResources.push({ src: origSrc, category: cat, type: 'script', async: node.async });
-          signalerScriptBloque(origSrc, cat);
-        } else if (tag === 'IFRAME') {
-          remplacerParEncart(node, src, cat);
-        }
+        if (!node.tagName) return;
+        if (node.tagName === 'SCRIPT' || node.tagName === 'IFRAME') examiner(node, false);
+        // Un bloc ajoute d'un coup n'est annonce que par son element racine.
+        else if (node.firstElementChild) node.querySelectorAll('iframe').forEach(function (f) { examiner(f, true); });
       });
     });
   });
@@ -534,12 +611,11 @@
 
   // Also scan existing iframes on init (for statically-embedded videos)
   function scanExistingIframes() {
-    var consent = getConsent();
     document.querySelectorAll('iframe[src]').forEach(function(iframe) {
       if (iframe.__wlAllowed) return;
       var src = iframe.getAttribute('src');
-      var cat = getCategory(src);
-      if (cat && (!consent || !consent[cat]) && !serviceAccorde(src)) {
+      var cat = refusee(src, true);
+      if (cat) {
         remplacerParEncart(iframe, src, cat);
       }
     });
@@ -557,10 +633,22 @@
             .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
+  // Le choix vaut `data-expire` jours a compter de SA date. Le cookie est reecrit a
+  // chaque page (Safari ramene a 7 jours tout cookie pose par script), mais avec
+  // cette echeance-la : une visite ne prolonge pas l'accord. Sans date lisible, ou
+  // date a venir : a compter d'aujourd'hui.
+  function finDuChoix(c) {
+    var t = Date.parse(c.ts), now = Date.now();
+    return (t <= now ? t : now) + cfg.expire * 86400000;
+  }
+
   function getConsent() {
     var match = document.cookie.match(new RegExp('(?:^|; )' + COOKIE_NAME + '=([^;]*)'));
     if (!match) return null;
-    try { return JSON.parse(decodeURIComponent(match[1])); } catch(e) { return null; }
+    try {
+      var c = JSON.parse(decodeURIComponent(match[1]));
+      return c && finDuChoix(c) > Date.now() ? c : null;
+    } catch(e) { return null; }
   }
 
   // Consentement par service d'integration (#434) : {s: {youtube: ts}, v}. Separe
@@ -655,10 +743,10 @@
   }
 
   function setConsent(consent) {
-    if (!consent.ts) consent.ts = new Date().toISOString();
+    if (!(Date.parse(consent.ts) <= Date.now())) consent.ts = new Date().toISOString();
     if (!consent.v) consent.v = CONSENT_VERSION;
     var val = encodeURIComponent(JSON.stringify(consent));
-    var expires = new Date(Date.now() + cfg.expire * 86400000).toUTCString();
+    var expires = new Date(finDuChoix(consent)).toUTCString();
     document.cookie = COOKIE_NAME + '=' + val + ';path=/;expires=' + expires + ';SameSite=Lax';
 
     // Google Consent Mode v2 — functionality/personalization tied to marketing
@@ -912,6 +1000,8 @@
   // ecrire de consentement de categorie. A n'appeler que sur ce clic.
   function loadFrame(iframe, url) {
     if (!iframe || String(iframe.tagName).toUpperCase() !== 'IFRAME' || !url) return false;
+    lacher(iframe);
+    oublier(iframe);
     iframe.__wlAllowed = true;
     iframe.src = url;
     return true;
@@ -1055,6 +1145,9 @@
       if (walls) loadTranslationsThen(function(){});
       return;
     }
+
+    // Choix perime : sa trace part, d'autres scripts du site lisent ce cookie.
+    document.cookie = COOKIE_NAME + '=;path=/;expires=Thu, 01 Jan 1970 00:00:00 GMT';
 
     // GPC auto-reject (#173) — W3C Global Privacy Control signal (CPRA-mandated).
     // First-visit opt-out, no banner. Reopen button lets user override.
